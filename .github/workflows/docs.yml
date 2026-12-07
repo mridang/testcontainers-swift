@@ -1,0 +1,44 @@
+name: Generate Docs
+
+on: pull_request
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ./
+
+jobs:
+  generate-docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Runner Common Setup
+        uses: mridang/action-runner-common@v1
+
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Swift
+        uses: swift-actions/setup-swift@v3
+        with:
+          swift-version: "6.2"
+          skip-verify-signature: true
+
+      - name: Add DocC Plugin
+        run: swift package add-dependency https://github.com/apple/swift-docc-plugin --from 1.5.0
+
+      - name: Generate Docs
+        run: |
+          mkdir -p build/docs
+          swift package --allow-writing-to-directory build/docs generate-documentation --target TestcontainersCore --target TestcontainersCompose --output-path build/docs --transform-for-static-hosting --warnings-as-errors
+
+      - name: Archive Docs
+        run: tar -cf "build/docs-${{ github.event.pull_request.head.sha || github.sha }}.tar" -C build/docs .
+
+      - name: Upload Docs
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/docs-${{ github.event.pull_request.head.sha || github.sha }}.tar
+          archive: false
+          if-no-files-found: error
