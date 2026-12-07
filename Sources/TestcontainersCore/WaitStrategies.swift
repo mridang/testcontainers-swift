@@ -210,14 +210,20 @@ public final class HttpWaitStrategy: WaitStrategy {
 
     /// The current set of HTTP headers that will be sent with each probe request.
     /// Exposed for unit testing only.
+    /// - Note: Not intended for general use. This hook exists for the
+    ///   library's own tests and may change without notice.
     public var testHeaders: [String: String] { _headers }
 
     /// The HTTP method that will be used for each probe request.
     /// Exposed for unit testing only.
+    /// - Note: Not intended for general use. This hook exists for the
+    ///   library's own tests and may change without notice.
     public var testMethod: String { _method }
 
     /// The set of HTTP status codes that are considered successful.
     /// Exposed for unit testing only.
+    /// - Note: Not intended for general use. This hook exists for the
+    ///   library's own tests and may change without notice.
     public var testStatusCodes: Set<Int> { _statusCodes }
 
     override public func waitUntilReady(target: any WaitStrategyTarget) async throws {

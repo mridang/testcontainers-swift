@@ -41,7 +41,7 @@ import TestcontainersCore
 
 try await DockerContainer.use(
     DockerContainer("redis:7")
-        .withExposedPorts(6379)
+        .withExposedPorts([6379])
         .waitingFor(PortWaitStrategy(6379))
 ) { container in
     let port = try await container.exposedPort(6379)

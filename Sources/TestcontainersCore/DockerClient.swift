@@ -123,6 +123,8 @@ public class DockerClient: @unchecked Sendable {
     /// tries to make an actual Docker API call will fail immediately. This
     /// constructor exists solely to enable unit tests of pure parsing logic
     /// (e.g. `decodeChunked`, `stripDockerLogHeaders`) without a Docker daemon.
+    /// - Note: Not intended for general use. This hook exists for the
+    ///   library's own tests and may change without notice.
     public static func testOnly() -> DockerClient {
         return DockerClient(socketPath: "/dev/null")
     }
@@ -238,6 +240,8 @@ public class DockerClient: @unchecked Sendable {
     /// mapped explicitly. All other keys have their first character upper-cased.
     ///
     /// Exposed for unit testing.
+    /// - Note: Not intended for general use. This hook exists for the
+    ///   library's own tests and may change without notice.
     public static func toDockerKey(_ dartKey: String) throws -> String {
         return try _toDockerKey(dartKey)
     }
