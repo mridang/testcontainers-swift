@@ -464,6 +464,8 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
     ///
     /// Exposed for testing only. Prefer `withCommand(_:)` with a `[String]`
     /// for production use.
+    /// - Note: Not intended for general use. This hook exists for the
+    ///   library's own tests and may change without notice.
     public static func splitCommand(_ command: String) -> [String] {
         var result: [String] = []
         var current = ""
@@ -540,6 +542,9 @@ private func expandVars(_ value: String, using resolved: [String: String]) -> St
 /// Docker resources labelled with the current session ID when the TCP
 /// connection is dropped. This ensures containers don't accumulate even when
 /// the test process crashes.
+/// - Note: Not intended for general use. The library starts and manages the
+///   reaper itself; this type is public only for its own tests and may change
+///   without notice.
 public final actor Reaper {
     private nonisolated(unsafe) static var _instance: Reaper?
     private nonisolated(unsafe) static var _initTask: Task<Reaper, Error>?
