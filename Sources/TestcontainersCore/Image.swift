@@ -22,7 +22,7 @@ import Foundation
 ///     }
 /// }
 /// ```
-public class DockerImage {
+public final class DockerImage {
     /// The path to the Docker build context directory.
     public let path: String
 
