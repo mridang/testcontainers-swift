@@ -68,7 +68,7 @@ public func dockerHostHostname() -> String? {
 }
 
 /// Returns `true` when the Docker host is reached via SSH.
-public func isSshDockerHost() -> Bool {
+func isSshDockerHost() -> Bool {
     return dockerHostHostname() != nil
 }
 
