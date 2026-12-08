@@ -12,27 +12,27 @@ struct AuthTests {
             {"auths":{"https://index.docker.io/v1/":{"auth":"\(encoded)"}}}
             """
         let result = try parseDockerAuthConfig(config)
-        let r = try #require(result)
+        let r = result
         #expect(r.count == 1)
         #expect(r[0].registry == "https://index.docker.io/v1/")
         #expect(r[0].username == "myuser")
         #expect(r[0].password == "mypassword")
     }
 
-    @Test func returnsNilWhenNoAuthsSection() throws {
+    @Test func returnsEmptyWhenNoAuthsSection() throws {
         let config = """
             {"credHelpers":{"amazonaws.com":"ecr-login"}}
             """
         let result = try parseDockerAuthConfig(config)
-        #expect(result == nil)
+        #expect(result.isEmpty)
     }
 
-    @Test func returnsNilWhenOnlyCredsStore() throws {
+    @Test func returnsEmptyWhenOnlyCredsStore() throws {
         let config = """
             {"credsStore":"ecr-login"}
             """
         let result = try parseDockerAuthConfig(config)
-        #expect(result == nil)
+        #expect(result.isEmpty)
     }
 
     @Test func parsesMultipleAuths() throws {
@@ -43,16 +43,16 @@ struct AuthTests {
             {"auths":{"localhost:5000":{"auth":"\(auth1)"},"https://example.com":{"auth":"\(auth2)"},"example2.com":{"auth":"\(auth3)"}}}
             """
         let result = try parseDockerAuthConfig(config)
-        let r = try #require(result)
+        let r = result
         #expect(r.count == 3)
     }
 
-    @Test func returnsNilForUnknownTopLevelKey() throws {
+    @Test func returnsEmptyForUnknownTopLevelKey() throws {
         let config = """
             {"key":"value"}
             """
         let result = try parseDockerAuthConfig(config)
-        #expect(result == nil)
+        #expect(result.isEmpty)
     }
 
     @Test func throwsOnInvalidJson() {
@@ -67,7 +67,7 @@ struct AuthTests {
             {"auths":{"localhost:5000":{"auth":"\(auth1)"}},"credHelpers":{"amazonaws.com":"ecr-login"},"credsStore":"ecr-login"}
             """
         let result = try parseDockerAuthConfig(config)
-        let r = try #require(result)
+        let r = result
         #expect(r.count == 1)
         #expect(r[0].registry == "localhost:5000")
     }
@@ -78,7 +78,7 @@ struct AuthTests {
             {"auths":{"https://bad.example.com":{"auth":"\(badAuth)"}}}
             """
         let result = try parseDockerAuthConfig(config)
-        let r = try #require(result)
+        let r = result
         #expect(r.isEmpty)
     }
 
@@ -89,7 +89,7 @@ struct AuthTests {
             {"auths":{"bad.example.com":{"auth":"\(badAuth)"},"good.example.com":{"auth":"\(goodAuth)"}}}
             """
         let result = try parseDockerAuthConfig(config)
-        let r = try #require(result)
+        let r = result
         #expect(r.count == 1)
         #expect(r[0].registry == "good.example.com")
         #expect(r[0].username == "user")
@@ -100,7 +100,7 @@ struct AuthTests {
             {"auths":{}}
             """
         let result = try parseDockerAuthConfig(config)
-        let r = try #require(result)
+        let r = result
         #expect(r.isEmpty)
     }
 
@@ -110,7 +110,7 @@ struct AuthTests {
             {"auths":{"registry.example.com":{"auth":"\(auth)"}}}
             """
         let result = try parseDockerAuthConfig(config)
-        let r = try #require(result)
+        let r = result
         #expect(r[0].username == "user")
         #expect(r[0].password == "pass:with:colons")
     }

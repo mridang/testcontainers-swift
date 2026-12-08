@@ -45,12 +45,12 @@ private nonisolated(unsafe) var credsStoreWarning: String? =
 /// - Returns a list of `DockerAuthInfo` with one entry per registry found
 ///   under the `"auths"` key. The list is empty when `"auths"` is present
 ///   but contains no entries.
-/// - Returns `nil` when the `"auths"` key is absent.
+/// - Returns an empty list when the `"auths"` key is absent.
 /// - Emits a one-time warning to stderr when `credHelpers` or `credsStore`
 ///   keys are present.
 /// - Throws `AuthParseError` when the JSON is invalid or `"auth"` values
 ///   cannot be base64-decoded.
-public func parseDockerAuthConfig(_ authConfig: String) throws -> [DockerAuthInfo]? {
+public func parseDockerAuthConfig(_ authConfig: String) throws -> [DockerAuthInfo] {
     guard let data = authConfig.data(using: .utf8) else {
         throw AuthParseError.invalidJSON("cannot convert to data")
     }
@@ -68,7 +68,7 @@ public func parseDockerAuthConfig(_ authConfig: String) throws -> [DockerAuthInf
     }
 
     guard json["auths"] != nil else {
-        return nil
+        return []
     }
     guard let auths = json["auths"] as? [String: Any] else {
         throw AuthParseError.invalidJSON("\"auths\" value is not a JSON object")
