@@ -25,6 +25,11 @@ public struct MountConfig {
         self.hostPath = hostPath
         self.mode = mode
     }
+
+    /// Returns a read-only mount of `hostPath`, with mode `"ro"`.
+    public static func readOnly(hostPath: String) -> MountConfig {
+        MountConfig(hostPath: hostPath, mode: "ro")
+    }
 }
 
 // MARK: - Free functions (Dart-compatible naming)
