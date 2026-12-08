@@ -371,7 +371,7 @@ public class DockerClient: @unchecked Sendable {
     }
 
     /// Stops a container.
-    public func stopContainer(_ id: String, timeout: Int = 10) async throws {
+    public func stopContainer(_ id: String, timeout: Int) async throws {
         let (statusCode, body) = try await request(
             method: .POST,
             path: "/v1.41/containers/\(id)/stop",
