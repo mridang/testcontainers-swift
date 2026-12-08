@@ -397,12 +397,15 @@ public class DockerCompose {
     ///
     /// - `down: true` (default) — runs `docker compose down --volumes`.
     /// - `down: false` — runs `docker compose stop`.
+    /// - `removeOrphans: true` — adds `--remove-orphans` to the `down` command.
+    ///   It has no effect when `down` is `false`. Defaults to `false`.
     ///
     /// Throws `ComposeError.processError` when the underlying command fails.
-    public func stop(down: Bool = true) throws {
+    public func stop(down: Bool = true, removeOrphans: Bool = false) throws {
         let cmd: [String]
         if down {
-            cmd = composeCommandProperty + ["down", "--volumes"] + (services ?? [])
+            let orphanFlags = removeOrphans ? ["--remove-orphans"] : []
+            cmd = composeCommandProperty + ["down", "--volumes"] + orphanFlags + (services ?? [])
         } else {
             cmd = composeCommandProperty + ["stop"] + (services ?? [])
         }
