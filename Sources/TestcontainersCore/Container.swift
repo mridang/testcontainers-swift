@@ -354,17 +354,21 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
 
     public var wrappedContainer: AnyObject { self }
 
-    public func logs() async throws -> (stdout: Data, stderr: Data) {
+    /// Returns the Docker container ID, or throws when the container has not started.
+    private func startedContainerId() throws -> String {
         guard let id = _containerId else {
             throw ContainerStartException("Container must be started first.")
         }
+        return id
+    }
+
+    public func logs() async throws -> (stdout: Data, stderr: Data) {
+        let id = try startedContainerId()
         return try await _dockerClient.logs(id)
     }
 
     public func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) {
-        guard let id = _containerId else {
-            throw ContainerStartException("Container must be started first.")
-        }
+        let id = try startedContainerId()
         return try await _dockerClient.execInContainer(id, command: command)
     }
 
