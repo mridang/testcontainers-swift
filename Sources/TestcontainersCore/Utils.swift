@@ -15,6 +15,14 @@ public func insideContainer() -> Bool {
     FileManager.default.fileExists(atPath: "/.dockerenv")
 }
 
+/// Returns `true` when the Docker socket used by testcontainers exists on disk.
+///
+/// Checks the path in `testcontainersConfig.ryukDockerSocket`, which defaults to
+/// the local Docker socket.
+public func dockerSocketExists() -> Bool {
+    FileManager.default.fileExists(atPath: testcontainersConfig.ryukDockerSocket)
+}
+
 /// Returns the host machine's default-route gateway IP address.
 ///
 /// Runs `ip route` and parses the line that starts with `default` to extract
