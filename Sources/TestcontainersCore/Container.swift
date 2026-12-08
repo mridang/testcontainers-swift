@@ -569,38 +569,6 @@ public final actor Reaper {
         return try await task.value
     }
 
-    /// Resets the singleton (used in test teardown).
-    ///
-    /// Closes the Ryuk TCP socket and stops the Ryuk container. Resets the
-    /// singleton so that `getInstance()` will create a fresh instance on the
-    /// next call.
-    public static func deleteInstance() async {
-        _initTask = nil
-        if let instance = _instance {
-            await instance.closeSocket()
-            do {
-                try await instance.stopContainer()
-            } catch {
-                FileHandle.standardError.write(
-                    Data("testcontainers: error stopping Ryuk container: \(error)\n".utf8)
-                )
-            }
-        }
-        _instance = nil
-    }
-
-    private func closeSocket() {
-        reaperSocket?.closeFile()
-        reaperSocket = nil
-    }
-
-    private func stopContainer() async throws {
-        if let c = reaperContainer {
-            try await c.stop()
-            reaperContainer = nil
-        }
-    }
-
     private static func createInstance() async throws -> Reaper {
         let cfg = testcontainersConfig
         let ryukContainer = DockerContainer(cfg.ryukImage)
