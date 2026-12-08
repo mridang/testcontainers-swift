@@ -388,6 +388,8 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
         try await containerInfo()?.state?.running ?? false
     }
 
+    public var status: String { _cachedStatus }
+
     public func reload() async {
         guard let id = _containerId else { return }
         do {
@@ -402,8 +404,6 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
             _cachedStatus = "unknown"
         }
     }
-
-    public var status: String { _cachedStatus }
 
     // MARK: - Extra API
 
