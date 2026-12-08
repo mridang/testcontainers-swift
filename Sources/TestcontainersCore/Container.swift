@@ -34,7 +34,7 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
 
     // MARK: - Public properties
 
-    /// The Docker image name used to create the container.
+    /// The Docker image reference used to create the container, such as `nginx:1.27`.
     public let image: String
 
     private var _env: [String: String] = [:]
