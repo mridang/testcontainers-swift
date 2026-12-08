@@ -66,7 +66,7 @@ public func dockerSocket() -> String {
 /// Parses the `TESTCONTAINERS_CONNECTION_MODE` environment variable.
 ///
 /// Returns the corresponding `ConnectionMode`, or `nil` when absent or empty.
-/// Throws `ConfigurationError` when the variable is set to an unrecognised value.
+/// Throws `TestcontainersConfigurationError` when the variable is set to an unrecognised value.
 public func overriddenConnectionMode() throws -> ConnectionMode? {
     let val = ProcessInfo.processInfo.environment["TESTCONTAINERS_CONNECTION_MODE"] ?? ""
     guard !val.isEmpty else { return nil }
@@ -75,7 +75,7 @@ public func overriddenConnectionMode() throws -> ConnectionMode? {
     case "gateway_ip": return .gatewayIp
     case "docker_host": return .dockerHost
     default:
-        throw ConfigurationError.invalidConnectionMode(val)
+        throw TestcontainersConfigurationError.invalidConnectionMode(val)
     }
 }
 
@@ -104,7 +104,7 @@ public func readTcProperties() -> [String: String] {
 }
 
 /// Errors thrown by configuration parsing.
-public enum ConfigurationError: Error, CustomStringConvertible {
+public enum TestcontainersConfigurationError: Error, CustomStringConvertible {
     case invalidConnectionMode(String)
     case invalidInt(String, String)
     case invalidDouble(String, String)
@@ -132,8 +132,8 @@ public class TestcontainersConfiguration: @unchecked Sendable {
     /// Creates a configuration object by reading from environment variables
     /// and `~/.testcontainers.properties`.
     ///
-    /// Throws `ConfigurationError.invalidInt` when `TC_MAX_TRIES` is set to a
-    /// non-integer value, or `ConfigurationError.invalidDouble` when
+    /// Throws `TestcontainersConfigurationError.invalidInt` when `TC_MAX_TRIES` is set to a
+    /// non-integer value, or `TestcontainersConfigurationError.invalidDouble` when
     /// `TC_POOLING_INTERVAL` is set to a non-numeric value — matching the
     /// `ArgumentError` thrown by the Dart port on bad configuration values.
     public init() throws {
@@ -147,7 +147,7 @@ public class TestcontainersConfiguration: @unchecked Sendable {
         } else if let v = Int(maxTriesRaw) {
             self.maxTries = v
         } else {
-            throw ConfigurationError.invalidInt("TC_MAX_TRIES", maxTriesRaw)
+            throw TestcontainersConfigurationError.invalidInt("TC_MAX_TRIES", maxTriesRaw)
         }
 
         let sleepRaw = env["TC_POOLING_INTERVAL"] ?? ""
@@ -156,7 +156,7 @@ public class TestcontainersConfiguration: @unchecked Sendable {
         } else if let v = Double(sleepRaw) {
             self.sleepTime = v
         } else {
-            throw ConfigurationError.invalidDouble("TC_POOLING_INTERVAL", sleepRaw)
+            throw TestcontainersConfigurationError.invalidDouble("TC_POOLING_INTERVAL", sleepRaw)
         }
         self.ryukImage = env["RYUK_CONTAINER_IMAGE"] ?? "testcontainers/ryuk:0.8.1"
         self.ryukReconnectionTimeout = env["RYUK_RECONNECTION_TIMEOUT"] ?? "10s"
@@ -256,7 +256,7 @@ public class TestcontainersConfiguration: @unchecked Sendable {
 /// defaults from this object. You can mutate individual fields to influence
 /// behaviour without restarting the process.
 ///
-/// Crashes with a `ConfigurationError` message when an environment variable
+/// Crashes with a `TestcontainersConfigurationError` message when an environment variable
 /// (e.g. `TC_MAX_TRIES`) holds a value that cannot be parsed — matching the
 /// `ArgumentError` thrown by the Dart port on misconfiguration.
 public let testcontainersConfig = try! TestcontainersConfiguration()
