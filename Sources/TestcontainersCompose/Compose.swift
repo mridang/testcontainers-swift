@@ -252,6 +252,10 @@ public class ComposeContainer: WaitStrategyTarget {
         }
     }
 
+    public func isRunning() async throws -> Bool {
+        try await containerInfo()?.state?.running ?? false
+    }
+
     public func reload() async {}
 
     public var status: String { state ?? "unknown" }

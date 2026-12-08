@@ -27,6 +27,7 @@ final class MockWaitStrategyTarget: WaitStrategyTarget {
     func logs() async throws -> (stdout: Data, stderr: Data) { logsResult }
     func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) { execResult }
     func containerInfo() async throws -> ContainerInspectInfo? { _containerInfoResult }
+    func isRunning() async throws -> Bool { statusValue == "running" }
     func reload() async { reloadCallCount += 1 }
     var status: String { statusValue }
 }
@@ -683,6 +684,7 @@ private final class SwitchingMockTarget: WaitStrategyTarget {
     var wrappedContainer: AnyObject { self }
     func logs() async throws -> (stdout: Data, stderr: Data) { (Data(), Data()) }
     func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) { (0, Data()) }
+    func isRunning() async throws -> Bool { false }
     func containerInfo() async throws -> ContainerInspectInfo? { nil }
     func reload() async {
         callCount += 1
@@ -1417,6 +1419,7 @@ private final class ThrowingExecTarget: WaitStrategyTarget {
     func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) {
         throw URLError(.notConnectedToInternet)
     }
+    func isRunning() async throws -> Bool { false }
     func containerInfo() async throws -> ContainerInspectInfo? { nil }
     func reload() async {}
     var status: String { "running" }
@@ -1435,6 +1438,7 @@ private final class SelectiveExecTarget: WaitStrategyTarget {
         }
         return (1, Data())
     }
+    func isRunning() async throws -> Bool { false }
     func containerInfo() async throws -> ContainerInspectInfo? { nil }
     func reload() async {}
     var status: String { "running" }
@@ -1449,6 +1453,7 @@ private final class StartingToHealthyTarget: WaitStrategyTarget {
     var wrappedContainer: AnyObject { self }
     func logs() async throws -> (stdout: Data, stderr: Data) { (Data(), Data()) }
     func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) { (0, Data()) }
+    func isRunning() async throws -> Bool { false }
     func containerInfo() async throws -> ContainerInspectInfo? {
         count += 1
         return makeInspectInfo(healthStatus: count < 3 ? "starting" : "healthy")
@@ -1464,6 +1469,7 @@ private final class ThrowingContainerInfoTarget: WaitStrategyTarget {
     var wrappedContainer: AnyObject { self }
     func logs() async throws -> (stdout: Data, stderr: Data) { (Data(), Data()) }
     func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) { (0, Data()) }
+    func isRunning() async throws -> Bool { false }
     func containerInfo() async throws -> ContainerInspectInfo? {
         throw WaitStrategyError.containerExited("inspect failed")
     }
@@ -1483,6 +1489,7 @@ private final class CountingLogsTarget: WaitStrategyTarget {
         return (Data(content.utf8), Data())
     }
     func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) { (0, Data()) }
+    func isRunning() async throws -> Bool { false }
     func containerInfo() async throws -> ContainerInspectInfo? { nil }
     func reload() async {}
     var status: String { "running" }

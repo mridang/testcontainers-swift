@@ -380,6 +380,10 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
         }
     }
 
+    public func isRunning() async throws -> Bool {
+        try await containerInfo()?.state?.running ?? false
+    }
+
     public func reload() async {
         guard let id = _containerId else { return }
         do {

@@ -58,6 +58,11 @@ public protocol WaitStrategyTarget: AnyObject {
     /// call fails.
     func containerInfo() async throws -> ContainerInspectInfo?
 
+    /// Returns `true` when the container's state reports it as running.
+    ///
+    /// Returns `false` when the container has not started or its state cannot be read.
+    func isRunning() async throws -> Bool
+
     /// Reloads the container's state from the Docker daemon.
     ///
     /// Called by polling strategies between attempts to pick up status changes.
