@@ -540,8 +540,8 @@ public class DockerCompose {
     }
 
     /// Returns the host IP address bound to a service's published port.
-    public func serviceHost(serviceName: String? = nil, port: Int? = nil) throws -> String? {
-        let svc = try container(serviceName)
+    public func serviceHost(service: String? = nil, port: Int? = nil) throws -> String? {
+        let svc = try container(service)
         let pub = try svc.publisher(byPort: port).normalize()
         return pub.url
     }
