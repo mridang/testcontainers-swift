@@ -7,7 +7,7 @@ import Foundation
 
 /// Sentinel error that stops a wait strategy's poll loop immediately.
 ///
-/// Throw it (or call ``throwStopIteration()``) from a custom `WaitStrategy`
+/// Throw it (or call ``throwStopPolling()``) from a custom `WaitStrategy`
 /// subclass when the container has reached a state it cannot recover from,
 /// so the wait fails at once instead of polling until the timeout.
 public struct StopPollingError: Error {
@@ -21,7 +21,7 @@ public struct StopPollingError: Error {
 /// Used by `ContainerStatusWaitStrategy` when the container enters an
 /// unexpected state (e.g. `"exited"` or `"dead"`) from which it cannot recover.
 /// Custom `WaitStrategy` subclasses can call it for the same purpose.
-public func throwStopIteration() throws -> Never {
+public func throwStopPolling() throws -> Never {
     throw StopPollingError()
 }
 

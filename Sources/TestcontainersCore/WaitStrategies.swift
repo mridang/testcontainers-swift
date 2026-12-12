@@ -421,7 +421,7 @@ public final class ContainerStatusWaitStrategy: WaitStrategy {
             let s = target.status
             if s == "running" { return true }
             if !Self.continueStatuses.contains(s) {
-                try throwStopIteration()
+                try throwStopPolling()
             }
             return false
         }

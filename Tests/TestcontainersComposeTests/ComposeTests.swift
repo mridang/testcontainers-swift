@@ -442,22 +442,22 @@ struct ComposeAdditionalUnitTests {
     }
 
     // -------------------------------------------------------------------------
-    // IpVersion enum
+    // IpFamily enum
     // -------------------------------------------------------------------------
 
     @Test func ipVersionEnumHasIpv4Case() {
-        let v: IpVersion = .ipv4
+        let v: IpFamily = .ipv4
         if case .ipv4 = v {
         } else {
-            Issue.record("IpVersion.ipv4 case missing")
+            Issue.record("IpFamily.ipv4 case missing")
         }
     }
 
     @Test func ipVersionEnumHasIpv6Case() {
-        let v: IpVersion = .ipv6
+        let v: IpFamily = .ipv6
         if case .ipv6 = v {
         } else {
-            Issue.record("IpVersion.ipv6 case missing")
+            Issue.record("IpFamily.ipv6 case missing")
         }
     }
 

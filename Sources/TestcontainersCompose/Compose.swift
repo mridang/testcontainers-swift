@@ -18,7 +18,7 @@ private let _configExperimentalWarning =
     "get_config is experimental, see testcontainers/testcontainers-python#669"
 
 /// IP version preference used when selecting a published port URL.
-public enum IpVersion {
+public enum IpFamily {
     /// Prefer IPv4 addresses.
     case ipv4
     /// Prefer IPv6 addresses.
@@ -169,7 +169,7 @@ public class ComposeContainer: WaitStrategyTarget {
 
     // MARK: - Publisher lookup
 
-    private static func matchesIpVersion(_ prefer: IpVersion, _ r: PublishedPortModel) -> Bool {
+    private static func matchesIpVersion(_ prefer: IpFamily, _ r: PublishedPortModel) -> Bool {
         let hasColon = r.url?.contains(":") ?? false
         return hasColon == (prefer == .ipv6)
     }
@@ -181,7 +181,7 @@ public class ComposeContainer: WaitStrategyTarget {
     public func publisher(
         byPort: Int? = nil,
         byHost: String? = nil,
-        preferIpVersion: IpVersion = .ipv4
+        preferIpVersion: IpFamily = .ipv4
     ) throws -> PublishedPortModel {
         var remaining = publishers.filter { Self.matchesIpVersion(preferIpVersion, $0) }
         if let port = byPort {
