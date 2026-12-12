@@ -52,6 +52,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [TestcontainersCore, TestcontainersCompose]
 
     steps:
       - name: Runner Common Setup
@@ -61,4 +65,4 @@ jobs:
         uses: mridang/action-breaking-changes@v1
         with:
           language: swift
-          path: data
+          path: ${{ matrix.package }}.doccarchive/data
