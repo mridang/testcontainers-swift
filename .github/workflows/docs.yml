@@ -34,7 +34,7 @@ jobs:
       - name: Generate Docs
         run: |
           mkdir -p build/docs
-          swift package --allow-writing-to-directory build/docs generate-documentation --target TestcontainersCore --target TestcontainersCompose --output-path build/docs --transform-for-static-hosting --warnings-as-errors
+          swift package --allow-writing-to-directory build/docs generate-documentation --target TestcontainersCore --target TestcontainersCompose --output-path build/docs --transform-for-static-hosting --warnings-as-errors --source-service github --source-service-base-url "https://github.com/${{ github.repository }}/blob/${{ github.event.pull_request.head.sha || github.sha }}" --checkout-path "$GITHUB_WORKSPACE"
 
       - name: Archive Docs
         run: tar -cf "build/docs-${{ github.event.pull_request.head.sha || github.sha }}.tar" -C build/docs .
