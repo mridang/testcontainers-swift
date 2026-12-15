@@ -19,11 +19,11 @@ public func insideContainer() -> Bool {
 ///
 /// Runs `ip route` and parses the line that starts with `default` to extract
 /// the gateway address. Returns `nil` if the command is unavailable or fails.
-public func defaultGatewayIp() -> String? {
+public func defaultGatewayIp() -> [String] {
     let result = runProcess("sh", args: ["-c", "ip route|awk '/default/ { print $3 }'"])
-    guard result.exitCode == 0 else { return nil }
+    guard result.exitCode == 0 else { return [] }
     let ip = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
-    return ip.isEmpty ? nil : ip
+    return ip.isEmpty ? [] : [ip]
 }
 
 /// Returns `true` when the current CPU architecture is ARM (64-bit).
@@ -37,11 +37,11 @@ public func isArm() -> Bool {
 }
 
 /// Returns `true` when the current platform is macOS.
-public func isMac() -> Bool {
+public func isMac() -> String {
     #if os(macOS)
-        return true
+        return "mac"
     #else
-        return false
+        return "other"
     #endif
 }
 

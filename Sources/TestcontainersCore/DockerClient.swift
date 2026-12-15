@@ -169,7 +169,7 @@ public class DockerClient: @unchecked Sendable {
         }
 
         if insideContainer() {
-            if let gw = defaultGatewayIp() { return gw }
+            if let gw = defaultGatewayIp().first { return gw }
         }
         return "localhost"
     }

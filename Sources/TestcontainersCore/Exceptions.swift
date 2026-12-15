@@ -23,24 +23,6 @@ public struct ContainerStartException: Error, CustomStringConvertible {
     public var localizedDescription: String { description }
 }
 
-/// Thrown when a running container cannot be reached over the network.
-///
-/// Raised when the host IP address or mapped port of a container cannot be
-/// determined, or when the Reaper (ryuk) TCP handshake fails after all
-/// retry attempts are exhausted.
-public struct ContainerConnectException: Error, CustomStringConvertible {
-    /// Human-readable description of why the connection could not be established.
-    public let message: String
-
-    /// Creates a `ContainerConnectException` with the given `message`.
-    public init(_ message: String) {
-        self.message = message
-    }
-
-    public var description: String { "ContainerConnectException: \(message)" }
-    public var localizedDescription: String { description }
-}
-
 /// Thrown when an operation requires a running container but the container is
 /// not (or is no longer) in the `running` state.
 ///

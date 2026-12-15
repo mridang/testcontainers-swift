@@ -33,8 +33,8 @@ public class Network {
     ///
     /// An optional `dockerClient` can be injected for testing; the default
     /// instance reads connection settings from the environment.
-    public init(dockerClient: DockerClient? = nil) {
-        self.name = UUID().uuidString.lowercased()
+    public init(prefix: String, dockerClient: DockerClient? = nil) {
+        self.name = "\(prefix)-\(UUID().uuidString.lowercased())"
         self.dockerClient = dockerClient ?? DockerClient()
     }
 
@@ -62,13 +62,13 @@ public class Network {
     /// on the same network can reach `containerId`.
     ///
     /// Throws a `StateError` if `create()` has not been called yet.
-    public func connect(_ containerId: String, networkAliases: [String]? = nil) async throws {
+    public func connect(_ containerId: String, networkAliases: Set<String>? = nil) async throws {
         guard let networkId = id else {
             throw NetworkError.notCreated(
                 "Network must be created before connecting a container. Call create() first."
             )
         }
-        try await dockerClient.connectNetwork(networkId, containerId, aliases: networkAliases)
+        try await dockerClient.connectNetwork(networkId, containerId, aliases: networkAliases.map { Array($0) })
     }
 
     /// Creates a network, runs `fn` with it, and removes the network afterwards.
@@ -76,7 +76,7 @@ public class Network {
     /// The network is removed even if `fn` throws. This is the recommended way
     /// to use a `Network` in a test to ensure cleanup.
     public static func use<T>(_ fn: (Network) async throws -> T) async throws -> T {
-        let network = Network()
+        let network = Network(prefix: "tc")
         try await network.create()
         do {
             let result = try await fn(network)

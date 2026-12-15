@@ -21,7 +21,7 @@ public let labelSessionId = "org.testcontainers.session-id"
 
 /// Label key carrying the testcontainers library version.
 /// The value is `tcVersion`.
-public let labelVersion = "org.testcontainers.version"
+public let labelVersion = "org.testcontainers.release"
 
 /// Label key identifying the language binding.
 /// The value is always `labelLangValue` (`"swift"`).
