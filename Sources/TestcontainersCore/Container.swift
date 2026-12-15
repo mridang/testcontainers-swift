@@ -620,7 +620,7 @@ public final actor Reaper {
         let containerPort = try await ryukContainer.exposedPort(8080)
 
         if containerHost.isEmpty || containerPort == 0 {
-            throw ContainerConnectException(
+            throw ContainerStartException(
                 "Could not obtain network details for ryuk container. "
                     + "Host: \(containerHost) Port: \(containerPort)"
             )
@@ -641,11 +641,11 @@ public final actor Reaper {
         }
 
         if let error = lastError {
-            throw ContainerConnectException("Failed to connect to Ryuk: \(error)")
+            throw ContainerStartException("Failed to connect to Ryuk: \(error)")
         }
 
         guard socketFd >= 0 else {
-            throw ContainerConnectException("Failed to connect to Ryuk: invalid socket")
+            throw ContainerStartException("Failed to connect to Ryuk: invalid socket")
         }
 
         // Send session-ID label registration message exactly as the Ryuk
@@ -683,12 +683,12 @@ private func connectTCP(host: String, port: Int) throws -> Int32 {
 
     let rc = getaddrinfo(host, "\(port)", &hints, &res)
     guard rc == 0, let info = res else {
-        throw ContainerConnectException("getaddrinfo failed for \(host):\(port)")
+        throw ContainerStartException("getaddrinfo failed for \(host):\(port)")
     }
 
     let fd = socket(info.pointee.ai_family, info.pointee.ai_socktype, info.pointee.ai_protocol)
     guard fd >= 0 else {
-        throw ContainerConnectException("socket() failed")
+        throw ContainerStartException("socket() failed")
     }
 
     var tv = timeval(tv_sec: 1, tv_usec: 0)
@@ -697,7 +697,7 @@ private func connectTCP(host: String, port: Int) throws -> Int32 {
     let connRc = Foundation.connect(fd, info.pointee.ai_addr, info.pointee.ai_addrlen)
     if connRc != 0 {
         Foundation.close(fd)
-        throw ContainerConnectException("connect() failed")
+        throw ContainerStartException("connect() failed")
     }
     return fd
 }
