@@ -163,7 +163,7 @@ public class DockerClient: @unchecked Sendable {
             if rawHost.hasPrefix("tcp://") || rawHost.hasPrefix("http://") || rawHost.hasPrefix("https://") {
                 let uri = URLComponents(string: rawHost)
                 let h = uri?.host ?? ""
-                if h.isEmpty || (h == "localnpipe" && isWindows()) { return "localhost" }
+                if h.isEmpty || h == "localnpipe" { return "localhost" }
                 return h
             }
         }
@@ -482,7 +482,7 @@ public class DockerClient: @unchecked Sendable {
     /// Authenticates against a Docker registry.
     public func login(auth: DockerAuthInfo) async throws {
         let body: [String: Any] = [
-            "serveraddress": auth.registry,
+            "serveraddress": auth.host,
             "username": auth.username,
             "password": auth.password,
         ]

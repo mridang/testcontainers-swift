@@ -110,12 +110,6 @@ public struct ComparableVersion: Comparable, Equatable, Hashable, CustomStringCo
         guard let rhsVer = try? ComparableVersion(rhs) else { return false }
         return lhs > rhsVer
     }
-
-    /// Returns `true` when `lhs` is greater than or equal to the version represented by `rhs`.
-    public static func >= (lhs: ComparableVersion, rhs: String) -> Bool {
-        guard let rhsVer = try? ComparableVersion(rhs) else { return false }
-        return lhs >= rhsVer
-    }
 }
 
 /// Errors thrown by `ComparableVersion`.

@@ -15,7 +15,7 @@ public struct ContainerStartException: Error, CustomStringConvertible {
     public let message: String
 
     /// Creates a `ContainerStartException` with the given `message`.
-    public init(_ message: String) {
+    public init(message: String) {
         self.message = message
     }
 

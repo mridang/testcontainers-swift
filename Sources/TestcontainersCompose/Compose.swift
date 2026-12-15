@@ -399,13 +399,9 @@ public class DockerCompose {
     /// - `down: false` — runs `docker compose stop`.
     ///
     /// Throws `ComposeError.processError` when the underlying command fails.
-    public func stop(down: Bool = true) throws {
+    public func stop() throws {
         let cmd: [String]
-        if down {
-            cmd = composeCommandProperty + ["down", "--volumes"] + (services ?? [])
-        } else {
-            cmd = composeCommandProperty + ["stop"] + (services ?? [])
-        }
+        cmd = composeCommandProperty + ["down", "--volumes"] + (services ?? [])
         try _runCommand(cmd)
     }
 
@@ -540,9 +536,9 @@ public class DockerCompose {
     }
 
     /// Returns the ephemeral host port number for a service's published port.
-    public func servicePort(serviceName: String? = nil, port: Int? = nil) throws -> Int? {
+    public func servicePort(serviceName: String? = nil, port: Int? = nil) throws -> String? {
         let pub = try container(serviceName).publisher(byPort: port).normalize()
-        return pub.publishedPort
+        return pub.publishedPort.map { String($0) }
     }
 
     /// Returns both the normalised host address and ephemeral port for a service.
@@ -552,8 +548,7 @@ public class DockerCompose {
     }
 
     /// Polls `url` until it returns an HTTP 2xx response.
-    @discardableResult
-    public func waitFor(url: String) async throws -> DockerCompose {
+    public func waitFor(url: String) async throws {
         let timeout = testcontainersConfig.timeout
         let deadline = ContinuousClock.now + .seconds(Int(timeout))
         while ContinuousClock.now < deadline {
@@ -563,7 +558,7 @@ public class DockerCompose {
                 if let http = response as? HTTPURLResponse,
                     http.statusCode >= 200 && http.statusCode < 300
                 {
-                    return self
+                    return
                 }
             } catch {}
             try await Task.sleep(for: .seconds(1))
@@ -584,10 +579,10 @@ public class DockerCompose {
         try await compose.start()
         do {
             let result = try await fn(compose)
-            try compose.stop(down: !compose.keepVolumes)
+            try compose.stop()
             return result
         } catch {
-            try? compose.stop(down: !compose.keepVolumes)
+            try? compose.stop()
             throw error
         }
     }

@@ -8,14 +8,14 @@ import Foundation
 /// Holds the credentials required to authenticate against a single Docker registry.
 public struct DockerAuthInfo {
     /// The registry hostname, e.g. `"https://index.docker.io/v1/"`.
-    public let registry: String
+    public let host: String
     /// The account name.
     public let username: String
     /// The account password or personal-access token.
     public let password: String
 
     public init(registry: String, username: String, password: String) {
-        self.registry = registry
+        self.host = registry
         self.username = username
         self.password = password
     }

@@ -59,16 +59,6 @@ public class DockerImage {
         self.dockerClient = dockerClient ?? DockerClient()
     }
 
-    /// Returns the first 12 characters of the image ID (the "short" form).
-    ///
-    /// The `sha256:` prefix is stripped before truncating. Returns an empty
-    /// string before `build()` is called.
-    public var shortId: String {
-        let id = imageId ?? ""
-        let stripped = id.hasPrefix("sha256:") ? String(id.dropFirst(7)) : id
-        return stripped.count > 12 ? String(stripped.prefix(12)) : stripped
-    }
-
     /// Builds the Docker image and returns `self`.
     ///
     /// Sends the contents of `path` as a tar archive to the Docker daemon's
@@ -89,9 +79,9 @@ public class DockerImage {
     /// Removes the image from the local Docker image cache.
     ///
     /// Has no effect if `cleanUp` is `false` or if `build()` was never called.
-    public func remove(force: Bool = true, noPrune: Bool = false) async throws {
+    public func remove(force: Bool = true) async throws {
         guard let id = imageId, cleanUp else { return }
-        try await dockerClient.removeImage(id, force: force, noPrune: noPrune)
+        try await dockerClient.removeImage(id, force: force)
     }
 
     /// The build log as a list of JSON log objects.

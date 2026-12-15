@@ -244,7 +244,7 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
     /// Conditionally adds `platform: "linux/amd64"` emulation when running on ARM64.
     @discardableResult
     public func maybeEmulateAmd64() -> Self {
-        if isArm() && _kwargs["platform"] == nil {
+        if isArm64() && _kwargs["platform"] == nil {
             return withKwargs(["platform": "linux/amd64"])
         }
         return self
@@ -290,7 +290,7 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
         case let str as String:
             cmdArray = Self.splitCommand(str)
         default:
-            throw ContainerStartException("command must be a String or [String]")
+            throw ContainerStartException(message: "command must be a String or [String]")
         }
 
         let newId = try await _dockerClient.createContainer(
@@ -345,7 +345,7 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
         try await ContainerStatusWaitStrategy().waitUntilReady(target: self)
         if _dockerClient.connectionMode.useMappedPort {
             guard let id = _containerId else {
-                throw ContainerStartException("Container must be started first.")
+                throw ContainerStartException(message: "Container must be started first.")
             }
             return try await _dockerClient.port(id, port)
         }
@@ -356,14 +356,14 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
 
     public func logs() async throws -> (stdout: Data, stderr: Data) {
         guard let id = _containerId else {
-            throw ContainerStartException("Container must be started first.")
+            throw ContainerStartException(message: "Container must be started first.")
         }
         return try await _dockerClient.logs(id)
     }
 
     public func exec(_ command: [String]) async throws -> (exitCode: Int, output: Data) {
         guard let id = _containerId else {
-            throw ContainerStartException("Container must be started first.")
+            throw ContainerStartException(message: "Container must be started first.")
         }
         return try await _dockerClient.execInContainer(id, command: command)
     }
@@ -416,7 +416,7 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
     /// or migration containers).
     public func wait() async throws -> Int {
         guard let id = _containerId else {
-            throw ContainerStartException("Container must be started first.")
+            throw ContainerStartException(message: "Container must be started first.")
         }
         return try await _dockerClient.waitContainer(id)
     }
@@ -440,7 +440,7 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
         _ destinationOnHost: String
     ) async throws {
         guard let id = _containerId else {
-            throw ContainerStartException("Container must be started first.")
+            throw ContainerStartException(message: "Container must be started first.")
         }
         let tarData = try await _dockerClient.archive(id, path: sourceInContainer)
         try tarData.write(to: URL(fileURLWithPath: destinationOnHost))
@@ -454,7 +454,7 @@ public class DockerContainer: WaitStrategyTarget, @unchecked Sendable {
         _ mode: Int
     ) async throws {
         guard let id = _containerId else {
-            throw ContainerStartException("Container must be started first.")
+            throw ContainerStartException(message: "Container must be started first.")
         }
         let tarData = try buildTransferTar(transferable, destination: destination, mode: mode)
         try await _dockerClient.putArchive(id, path: "/", tarData: tarData)

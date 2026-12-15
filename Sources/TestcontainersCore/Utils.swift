@@ -30,7 +30,7 @@ public func defaultGatewayIp() -> String? {
 ///
 /// Runs `uname -m` and checks whether the machine type string equals
 /// `arm64` or `aarch64`.
-public func isArm() -> Bool {
+public func isArm64() -> Bool {
     let result = runProcess("uname", args: ["-m"])
     let machine = result.output.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     return machine == "arm64" || machine == "aarch64"
@@ -48,15 +48,6 @@ public func isMac() -> Bool {
 /// Returns `true` when the current platform is Linux.
 public func isLinux() -> Bool {
     #if os(Linux)
-        return true
-    #else
-        return false
-    #endif
-}
-
-/// Returns `true` when the current platform is Windows.
-public func isWindows() -> Bool {
-    #if os(Windows)
         return true
     #else
         return false
